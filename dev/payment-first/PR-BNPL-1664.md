@@ -32,7 +32,7 @@ Design and contracts: `dev/payment-first/DESIGN-BNPL-1664-payment-first.md`. Ear
 | R-6 | An `uncertain` start blocks popup for that cart for good (other methods still work) | Pending; needs C2 or an operator resolution. Blocker for production enablement |
 | R-7 | Reconciliation backlog grows without bound (unpaid attempts polled every 3 h) | Pending; needs C3. Blocker for production enablement |
 | R-8 | Order email lost if the process dies between `completed` and the email claim | Pending (low) |
-| R-9 | Semgrep: 13 findings, all in `dev/` (export-ignore, never packaged) | Marked `nosemgrep` with reasons |
+| R-9 | Semgrep: 13 findings, all in `dev/` (export-ignore, never packaged) | Fixed, no `nosemgrep`: switch files removed through Magento's filesystem driver (`SwitchFile`, `localdev_*` names under `var/` only), HTTPS-only urllib opener, `url_validator_equivalence.php` (needs `eval`) removed from the branch |
 
 ### Mike's review (2026-11-20)
 | # | Request | Result |

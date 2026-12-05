@@ -35,9 +35,10 @@ try {
         $out['can_cancel_when_loaded'] = $order->canCancel();
         $hold = (int)($argv[3] ?? 0);
         if ($hold > 0) {
-            @touch(BP . '/var/localdev_pf_cancel_direct.inside');
+            $switch = $om->get(\LocalDev\AplazoStub\Service\SwitchFile::class);
+            $switch->mark('localdev_pf_cancel_direct.inside');
             sleep(min(60, $hold));
-            @unlink(BP . '/var/localdev_pf_cancel_direct.inside'); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+            $switch->remove('localdev_pf_cancel_direct.inside');
         }
         $order->cancel();
         $repo->save($order);

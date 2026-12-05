@@ -25,9 +25,10 @@ try {
     $sidebar = $om->get(\Magento\Checkout\Model\Sidebar::class);
     $sidebar->checkQuoteItem((int)$item->getId());
     $out['read_is_active'] = (int)$om->get(\Magento\Checkout\Model\Cart::class)->getQuote()->getIsActive();
-    @touch(BP . '/var/localdev_pf_sidebar_probe.inside');
+    $switch = $om->get(\LocalDev\AplazoStub\Service\SwitchFile::class);
+    $switch->mark('localdev_pf_sidebar_probe.inside');
     sleep(min(60, (int)$hold));
-    @unlink(BP . '/var/localdev_pf_sidebar_probe.inside'); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+    $switch->remove('localdev_pf_sidebar_probe.inside');
     $sidebar->updateQuoteItem((int)$item->getId(), 3);
     $out['saved'] = true;
 } catch (\Throwable $e) {

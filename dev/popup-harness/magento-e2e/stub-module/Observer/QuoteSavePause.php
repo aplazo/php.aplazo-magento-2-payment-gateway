@@ -3,6 +3,7 @@
 namespace LocalDev\AplazoStub\Observer;
 
 use LocalDev\AplazoStub\Service\StubLog;
+use LocalDev\AplazoStub\Service\SwitchFile;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 
@@ -18,9 +19,15 @@ use Magento\Framework\Event\ObserverInterface;
  */
 class QuoteSavePause implements ObserverInterface
 {
+    private const SWITCH = 'localdev_pf_quote_save_pause';
+
+    public function __construct(private SwitchFile $switchFile)
+    {
+    }
+
     public function execute(Observer $observer)
     {
-        $file = BP . '/var/localdev_pf_quote_save_pause';
+        $file = $this->switchFile->path(self::SWITCH);
         if (!is_file($file)) {
             return;
         }
@@ -35,7 +42,7 @@ class QuoteSavePause implements ObserverInterface
         } else {
             $quote = $event === 'cart' ? $observer->getEvent()->getCart()->getQuote() : $observer->getEvent()->getQuote();
         }
-        if ($point !== $event || !$quote || (int)$quote->getId() !== $quoteId || !@unlink($file)) { // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+        if ($point !== $event || !$quote || (int)$quote->getId() !== $quoteId || !$this->switchFile->claim(self::SWITCH)) {
             return;
         }
         $seen = ['point' => $event, 'quote_id' => $quoteId, 'is_active_in_memory' => (int)$quote->getIsActive(),
@@ -43,6 +50,6 @@ class QuoteSavePause implements ObserverInterface
         StubLog::write('sync', 'quote_save_pause', $seen);
         @file_put_contents($file . '.inside', json_encode($seen));
         sleep($seen['seconds']);
-        @unlink($file . '.inside'); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+        $this->switchFile->remove(self::SWITCH . '.inside');
     }
 }

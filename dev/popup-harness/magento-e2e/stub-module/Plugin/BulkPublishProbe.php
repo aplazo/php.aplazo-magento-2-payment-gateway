@@ -3,6 +3,7 @@
 namespace LocalDev\AplazoStub\Plugin;
 
 use LocalDev\AplazoStub\Service\StubLog;
+use LocalDev\AplazoStub\Service\SwitchFile;
 use Magento\Framework\App\DeploymentConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\MessageQueue\Bulk\Publisher;
@@ -20,7 +21,11 @@ class BulkPublishProbe
 {
     private const TOPIC = 'sales.rule.update.coupon.usage';
 
-    public function __construct(private ResourceConnection $resource, private DeploymentConfig $deploymentConfig)
+    public function __construct(
+        private ResourceConnection $resource,
+        private DeploymentConfig $deploymentConfig,
+        private SwitchFile $switchFile
+    )
     {
     }
 
@@ -29,7 +34,7 @@ class BulkPublishProbe
         if ($topicName !== self::TOPIC) {
             return $proceed($topicName, $data);
         }
-        $file = BP . '/var/localdev_pf_bulk_publish_fault';
+        $file = $this->switchFile->path('localdev_pf_bulk_publish_fault');
         $fault = is_file($file) ? trim((string)@file_get_contents($file)) : '';
         $info = [];
         foreach ((array)$data as $operation) {
@@ -43,7 +48,7 @@ class BulkPublishProbe
             'operations' => $info,
             'fault' => $fault ?: null,
         ]);
-        if ($fault !== '' && @unlink($file)) { // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+        if ($fault !== '' && $this->switchFile->claim('localdev_pf_bulk_publish_fault')) {
             if ($fault === 'error') {
                 throw new \Error('kit: synthetic Error while publishing');
             }

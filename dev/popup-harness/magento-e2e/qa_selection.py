@@ -56,16 +56,26 @@ def uncertain_verdict(d):
 EXPLICIT = {'uncertain_start_uncertain_reclick': uncertain_verdict}
 
 
+def https_only_opener(ctx):
+    """urllib opener with the HTTPS handler only: file://, http://, ftp:// and data: URLs are refused."""
+    opener = urllib.request.OpenerDirector()
+    for handler in (urllib.request.UnknownHandler(), urllib.request.HTTPDefaultErrorHandler(),
+                    urllib.request.HTTPErrorProcessor(), urllib.request.HTTPSHandler(context=ctx)):
+        opener.add_handler(handler)
+    return opener
+
+
 def prerequisites(m):
     """Returns the list of problems; empty when the local stack can run the selection."""
     problems = []
     if not m or not os.path.isfile(os.path.join(m, 'bin', 'clinotty')):
         return ['MAGENTO_DIR must point at the docker-magento directory (bin/clinotty)']
     ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+    opener = https_only_opener(ctx)
     for label, url in (('Magento https://magento.test', 'https://magento.test/'),
                        ('mock_https.py on 127.0.0.1:8443', 'https://127.0.0.1:8443/__hits')):
         try:
-            urllib.request.urlopen(url, context=ctx, timeout=15).read(1)  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- fixed local https URLs above
+            opener.open(url, timeout=15).read(1)
         except Exception as e:  # noqa: BLE001
             problems.append('%s not reachable: %s' % (label, type(e).__name__))
     chrome = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')

@@ -22,9 +22,11 @@ class ApiService extends \Aplazo\AplazoPayment\Service\ApiService
         $cartId = (string)($orderData['cartId'] ?? $orderData['shopId'] ?? '');
         // BNPL-1664 payment-first: var/localdev_aplazo_stub_createloan = fail (exception, like a timeout) | nourl |
         // crash (the PHP process exits during the call, as a request killed while waiting for Aplazo; the file is removed).
-        $mode = trim((string)@file_get_contents(BP . '/var/localdev_aplazo_stub_createloan'));
+        // The stub keeps the parent's constructor (it differs between 4.0.12 and 4.0.13), so no injection here.
+        $switch = \Magento\Framework\App\ObjectManager::getInstance()->get(SwitchFile::class);
+        $mode = trim((string)@file_get_contents($switch->path('localdev_aplazo_stub_createloan')));
         if ($mode === 'crash') {
-            @unlink(BP . '/var/localdev_aplazo_stub_createloan'); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+            $switch->remove('localdev_aplazo_stub_createloan');
             StubLog::write('api', 'createLoan', ['cartId' => $cartId, 'simulated' => 'crash']);
             exit(1);
         }

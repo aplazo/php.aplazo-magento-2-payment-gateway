@@ -3,6 +3,7 @@
 namespace LocalDev\AplazoStub\Observer;
 
 use LocalDev\AplazoStub\Service\StubLog;
+use LocalDev\AplazoStub\Service\SwitchFile;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 
@@ -21,25 +22,30 @@ use Magento\Framework\Event\ObserverInterface;
  */
 class SyncPoint implements ObserverInterface
 {
+    public function __construct(private SwitchFile $switchFile)
+    {
+    }
+
     public function execute(Observer $observer)
     {
         $event = $observer->getEvent()->getName();
         $name = strpos($event, 'aplazo_payment_first_') === 0 ? substr($event, strlen('aplazo_payment_first_')) : $event;
-        $file = BP . '/var/localdev_pf_' . $name;
+        $switch = 'localdev_pf_' . $name;
+        $file = $this->switchFile->path($switch);
         $plan = is_file($file) ? trim((string)@file_get_contents($file)) : '';
         if ($plan === 'crash') {
-            @unlink($file); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+            $this->switchFile->remove($switch);
             StubLog::write('sync', $name, ['plan' => 'crash']);
             exit(1);
         }
         if ($plan === 'throw') {
-            @unlink($file); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+            $this->switchFile->remove($switch);
             StubLog::write('sync', $name, ['plan' => 'throw']);
             throw new \RuntimeException('kit: synthetic failure at ' . $name);
         }
         if (strpos($plan, 'once:') === 0) {
             // One-shot pause, for events that later fire in other processes too (sales_order_load_after).
-            if (!@unlink($file)) { // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+            if (!$this->switchFile->claim($switch)) {
                 return;
             }
             $plan = 'pause:' . substr($plan, 5);
@@ -47,9 +53,9 @@ class SyncPoint implements ObserverInterface
         if (strpos($plan, 'pause:') === 0) {
             $seconds = min(60, max(0, (int)substr($plan, 6)));
             StubLog::write('sync', $name, ['plan' => 'pause', 'seconds' => $seconds]);
-            @touch($file . '.inside');
+            $this->switchFile->mark($switch . '.inside');
             sleep($seconds);
-            @unlink($file . '.inside'); // nosemgrep: php.lang.security.unlink-use.unlink-use -- local test kit (dev/ is export-ignore): fixed switch file under var/
+            $this->switchFile->remove($switch . '.inside');
         }
     }
 }
