@@ -22,9 +22,9 @@ class Data extends \Magento\Payment\Helper\Data
     const APLAZO_CURRENCY = 'MXN';
     private const DEFAULT_TRACKING_BASE_URL_STG = 'https://core.aplazo.net';
     private const DEFAULT_TRACKING_BASE_URL_PROD = 'https://core.aplazo.mx';
-    // Origin of the checkout URL returned by api.aplazo.net. Production is not confirmed yet,
-    // so popup mode is only available in sandbox and production keeps the redirect.
+    // Origin of the checkout URL returned by the Aplazo API: api.aplazo.net (sandbox) or api.aplazo.mx (production).
     private const CHECKOUT_ORIGIN_STG = 'https://checkout.aplazo.net';
+    private const CHECKOUT_ORIGIN_PROD = 'https://checkout.aplazo.mx';
     private const PLATFORM_CODE = 'MGT';
 
     /**
@@ -217,11 +217,15 @@ class Data extends \Magento\Payment\Helper\Data
     }
 
     /**
+     * Checkout origin of the same environment as getServiceUrl(): the sandbox flag picks both.
+     *
      * @param int|null $storeId null: the current store
      */
     public function getCheckoutOrigin(?int $storeId = null): ?string
     {
-        return $this->getConfigFlag(self::GENERAL_SECTION . 'sanbox_mode', $storeId) ? self::CHECKOUT_ORIGIN_STG : null;
+        return $this->getConfigFlag(self::GENERAL_SECTION . 'sanbox_mode', $storeId)
+            ? self::CHECKOUT_ORIGIN_STG
+            : self::CHECKOUT_ORIGIN_PROD;
     }
 
     /**

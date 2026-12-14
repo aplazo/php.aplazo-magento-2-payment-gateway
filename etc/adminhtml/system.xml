@@ -58,7 +58,7 @@
                             <label>Modo de checkout</label>
                             <config_path>payment/aplazo_gateway/checkout_mode</config_path>
                             <source_model>Aplazo\AplazoPayment\Model\Config\Source\CheckoutMode</source_model>
-                            <comment>Redirect: el comprador va al checkout de Aplazo en la misma pestaña. Popup: el checkout de Aplazo se abre en una ventana propia; por ahora solo está disponible con el modo sandbox activo. Si la configuración no es válida, o el modo sandbox está apagado, se usa Redirect.</comment>
+                            <comment>Redirect: el comprador va al checkout de Aplazo en la misma pestaña. Popup: el checkout de Aplazo se abre en una ventana propia. Si la configuración no es válida, se usa Redirect.</comment>
                         </field>
                         <field id="sort_order" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="0">
                             <label>Posición en el checkout</label>
