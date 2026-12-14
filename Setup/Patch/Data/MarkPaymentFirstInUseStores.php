@@ -10,9 +10,9 @@ use Magento\Framework\Setup\Patch\DataPatchInterface;
 use Magento\Store\Model\ScopeInterface;
 
 /**
- * BNPL-1664: payment_first_in_use for stores whose popup payment-first attempts were created before 4.0.14.
+ * BNPL-1664: payment_first_in_use for stores whose popup payment-first attempts were created before 4.1.0.
  *
- * Since 4.0.14 the popup start writes payment/aplazo_gateway/payment_first_in_use = 1 (store scope) before a store's
+ * Since 4.1.0 the popup start writes payment/aplazo_gateway/payment_first_in_use = 1 (store scope) before a store's
  * first attempt, and the reconciliation cron, the webhook routing and KeepConvertedQuoteClosed look after a store's
  * attempts while that flag is set, even with popup turned off. Attempts created by earlier builds have no flag, so they
  * would be ignored once popup is turned off. This patch sets the flag for every existing store that still has an

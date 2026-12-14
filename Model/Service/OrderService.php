@@ -334,7 +334,7 @@ class OrderService
                 "totalPrice" => $useDisplayAmounts ? $order->getGrandTotal() : $order->getBaseGrandTotal(),
                 "webHookUrl" => $this->aplazoHelper->getUrl('rest/V1/aplazo') . 'callback'
             ];
-            $this->logService->send('info', 'Creating loan', ['module:checkout'], ['order_id' => $order->getIncrementId(), 'loan_payload' => $orderData, 'base_currency' => $order->getBaseCurrencyCode(), 'order_currency' => $order->getOrderCurrencyCode(), 'use_display_amounts' => $useDisplayAmounts]);
+            $this->logService->send('info', 'Creating loan', ['module:checkout'], ['order_id' => $order->getIncrementId(), 'total_price' => $orderData['totalPrice'], 'products_count' => count($orderData['products']), 'base_currency' => $order->getBaseCurrencyCode(), 'order_currency' => $order->getOrderCurrencyCode(), 'use_display_amounts' => $useDisplayAmounts]);
             $this->aplazoHelper->log('OrderService->createLoan: Se manda a llamar el token de autorizacion', AplazoHelper::LOGS_VVV);
             $tokenBearer = $this->aplazoService->getAuthorizationToken();
             $this->aplazoHelper->log('OrderService->createLoan: Token de auth - '. $tokenBearer .'. Se creara el loan', AplazoHelper::LOGS_VVV);

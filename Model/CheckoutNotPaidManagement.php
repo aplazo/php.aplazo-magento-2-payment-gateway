@@ -97,7 +97,6 @@ class CheckoutNotPaidManagement implements CheckoutNotPaidManagementInterface
                         'increment_id' => $incrementId,
                         'old_quote_id' => $quoteId,
                         'customer_id' => $quote->getCustomerId(),
-                        'customer_email' => $quote->getCustomerEmail(),
                         'is_guest' => $quote->getCustomerIsGuest()
                     ]);
                     $canRecoverQuote = false;

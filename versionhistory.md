@@ -177,8 +177,9 @@
 * Cache the /api/auth token until its exp (minus 10 min) instead of authenticating on every loan; credential validation and the health check still call /api/auth
 * Datadog logs (/api/v1/ps/logs) carry Authorization: Bearer <token> when a cached token is available; the logger never authenticates on its own
 * createLoan retries once with a fresh token if the cached one gets a 401/403
-## 4.0.14
-* Popup checkout mode, payment-first (sandbox only, opt-in per website; redirect stays the default and unchanged): the order is created only after Aplazo confirms the payment, and closing the Aplazo window without paying leaves the cart intact
+## 4.1.0-beta.1
+* Pre-release for the popup pilot: Composer installs it only with the exact version (`composer require aplazo/aplazopayment:4.1.0-beta.1`); the module schema version is 4.1.0
+* Popup checkout mode, payment-first (opt-in per website, in sandbox and production; redirect stays the default and unchanged): the order is created only after Aplazo confirms the payment, and closing the Aplazo window without paying leaves the cart intact
 * While Aplazo's window is open the checkout is covered by a layer (link back to the window, close button); after it closes the payment is confirmed with retries, and the checkout comes back only when Aplazo reports the loan not paid
 * Stores that never use popup run no new queries; reconciliation keeps running for a store that started popup attempts even after popup is turned off
 * Data patch marks the stores that already have popup attempts in progress (created before this version), so turning popup off does not leave them unattended
@@ -186,3 +187,5 @@
 * If the stock salability message of a popup order cannot be published, the same update is applied in process
 * The popup code no longer needs Magento 2.4.8 classes (own cart lock, same lock as the core one), so earlier Magento versions keep compiling with popup off
 * No new Composer dependencies; etc/db_schema_whitelist.json added
+* Production uses the production checkout origin (https://checkout.aplazo.mx); sandbox keeps https://checkout.aplazo.net
+* Plugin logs sent to Aplazo no longer include buyer data: the "Creating loan" log carries the order id, total and product count instead of the loan payload, and the cart-recovery log no longer carries the customer email
