@@ -10,5 +10,8 @@
         <job name="aplazo_aplazopayment_process_refund_queue" instance="Aplazo\AplazoPayment\Cron\ProcessRefundQueue" method="execute">
             <schedule>*/5 * * * *</schedule>
         </job>
+        <job name="aplazo_aplazopayment_report_config_state" instance="Aplazo\AplazoPayment\Cron\ReportConfigState" method="execute">
+            <schedule>17 9 * * *</schedule>
+        </job>
     </group>
 </config>

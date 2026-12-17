@@ -189,3 +189,5 @@
 * No new Composer dependencies; etc/db_schema_whitelist.json added
 * Production uses the production checkout origin (https://checkout.aplazo.mx); sandbox keeps https://checkout.aplazo.net
 * Plugin logs sent to Aplazo no longer include buyer data: the "Creating loan" log carries the order id, total and product count instead of the loan payload, and the cart-recovery log no longer carries the customer email
+* Popup logs "attempt opened" and "order completed" carry the amount, currency and Aplazo loan id (no buyer data)
+* The plugin reports to Aplazo the state of its switches (payment method active, checkout mode, widget on product page, widget on cart): when an admin saves the Aplazo payment configuration, with a separate warning for each switch turned off, and once a day per website. No credentials, buyer or order data are sent

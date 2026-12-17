@@ -231,7 +231,8 @@ class Finalizer
         }
         $attempt = $this->mustTransition($attempt, ['status' => AttemptStore::COMPLETED, 'next_check_at' => null]);
         $this->trace->add('info', 'Payment-first order completed', ['module:checkout'],
-            ['cart_id' => $attempt['cart_id'], 'order_entity_id' => $orderId]);
+            ['cart_id' => $attempt['cart_id'], 'order_entity_id' => $orderId, 'amount' => (float)$attempt['amount'],
+                'currency' => $attempt['currency'], 'loan_id' => $attempt['loan_id']]);
 
         return ['status' => self::COMPLETED, 'attempt' => $attempt, 'order_id' => $orderId];
     }

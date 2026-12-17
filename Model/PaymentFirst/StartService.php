@@ -208,7 +208,8 @@ class StartService
                 : $current;
         }
         $this->trace->add('info', 'Payment-first attempt opened', ['module:checkout'],
-            ['cart_id' => $attempt['cart_id'], 'quote_id' => (int)$quote->getId()]);
+            ['cart_id' => $attempt['cart_id'], 'quote_id' => (int)$quote->getId(), 'amount' => $amount / 100,
+                'currency' => $currency, 'loan_id' => $loanId]);
 
         return $open && !empty($open['checkout_url'])
             ? $this->result(self::OPEN, null, $open)
